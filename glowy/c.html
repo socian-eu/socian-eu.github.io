@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- The part of the address after "#" is a secret: no script here, ever. The languages are switched with CSS. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glowy – An invitation to a circle</title>
+  <link rel="icon" type="image/png" href="assets/app-icon.png">
+  <link rel="apple-touch-icon" href="assets/app-icon.png">
+
+  <!-- Colors and shapes are those of index.html. -->
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-cream: #FFF9F2;
+      --card-bg: #FFFFFF;
+      --card-alt: #FBF4ED;
+      --navy: #2F3A4F;
+      --accent: #FF8F66;
+      --accent-light: #FFB395;
+      --accent-deep: #E6764D;
+      --accent-soft: #FFF0EB;
+      --text-primary: #2F3A4F;
+      --text-secondary: #6B7280;
+      --border-color: #F1E5DA;
+      --shadow-sm: 0 4px 16px rgba(230, 118, 77, 0.06);
+      --shadow-lg: 0 16px 40px rgba(230, 118, 77, 0.12);
+      --radius-sm: 12px;
+      --radius-lg: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(circle at 10% 10%, #FFEFE6 0%, transparent 40%),
+        radial-gradient(circle at 90% 20%, #FFE7DC 0%, transparent 45%),
+        radial-gradient(circle at 50% 80%, #FFF3EC 0%, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: var(--accent-deep); text-decoration: none; transition: color 0.2s ease; }
+    a:hover { color: var(--accent); text-decoration: underline; }
+
+    .container { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+
+    /* The language: two hidden radio buttons before the page, and their labels in the header. */
+    .lang-input { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    #lang-en:checked ~ .page .ro,
+    #lang-ro:checked ~ .page .en { display: none; }
+
+    .lang-switch {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lang-switch label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 12px 0 8px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .lang-switch svg { width: 20px; height: 20px; border-radius: 50%; display: block; }
+    .lang-switch label:hover { color: var(--accent-deep); }
+    #lang-en:checked ~ .page label[for="lang-en"],
+    #lang-ro:checked ~ .page label[for="lang-ro"] { background: var(--accent-soft); color: var(--accent-deep); }
+    #lang-en:focus-visible ~ .page label[for="lang-en"],
+    #lang-ro:focus-visible ~ .page label[for="lang-ro"] { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    /* Header */
+    header {
+      padding: 24px 0;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(255, 249, 242, 0.85);
+      border-bottom: 1px solid rgba(241, 229, 218, 0.6);
+    }
+
+    .nav-wrapper { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--navy); }
+    .brand:hover { color: var(--navy); text-decoration: none; }
+    .brand img { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 4px 12px rgba(255, 143, 102, 0.25); }
+    .brand-text { display: flex; flex-direction: column; }
+    .brand-name { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-tag { font-size: 0.75rem; color: var(--text-secondary); font-weight: 500; }
+
+    /* Hero */
+    .hero { padding: 48px 0 32px; text-align: center; }
+    .mascot-container { margin-bottom: 24px; display: inline-block; position: relative; }
+
+    .mascot-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(255, 143, 102, 0.45) 0%, rgba(255, 179, 149, 0) 70%);
+      filter: blur(14px);
+      z-index: 1;
+    }
+
+    .mascot-img {
+      position: relative;
+      z-index: 2;
+      width: 96px;
+      height: auto;
+      animation: floatMascot 3s ease-in-out infinite;
+      filter: drop-shadow(0 10px 18px rgba(230, 118, 77, 0.25));
+    }
+
+    @keyframes floatMascot {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 143, 102, 0.2);
+    }
+
+    .hero h1 { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; color: var(--navy); line-height: 1.15; margin-bottom: 16px; text-wrap: balance; }
+    .hero-description { font-size: 1.1rem; color: var(--text-secondary); max-width: 520px; margin: 0 auto 28px; text-wrap: pretty; }
+
+    /* Official store badges, unaltered and always on one line: each grows by its own proportions, so their heights stay equal. */
+    .store-buttons { display: flex; gap: 12px; max-width: 356px; margin: 0 auto; }
+    .btn-store { flex: 2.9916 1 0; min-width: 0; border-radius: 10px; box-shadow: var(--shadow-sm); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .btn-store + .btn-store { flex-grow: 3.375; }
+    .btn-store img { display: block; width: 100%; height: auto; }
+    .btn-store:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(255, 143, 102, 0.35); }
+    .btn-store:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+    /* The steps */
+    .steps-card {
+      max-width: 620px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border: 1.5px solid #FFDFC6;
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .steps-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--accent-light), var(--accent), var(--accent-deep));
+    }
+
+    .steps-card h2 { font-size: 1.4rem; font-weight: 700; color: var(--navy); letter-spacing: -0.02em; margin-bottom: 20px; }
+    .steps { list-style: none; counter-reset: step; margin-bottom: 24px; }
+    .steps li { counter-increment: step; position: relative; padding-left: 48px; min-height: 32px; margin-bottom: 16px; padding-top: 3px; }
+
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      font-weight: 700;
+      line-height: 32px;
+      text-align: center;
+    }
+
+    .highlight {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 14px 18px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+      color: var(--navy);
+    }
+
+    .note { font-size: 0.9rem; color: var(--text-secondary); }
+
+    /* Footer */
+    footer { background: #FAF2EA; border-top: 1px solid var(--border-color); padding: 32px 0; margin-top: 56px; color: var(--text-secondary); font-size: 0.85rem; }
+    .footer-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 20px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; }
+    .footer-links a { color: var(--text-secondary); }
+    .footer-links a:hover { color: var(--accent-deep); }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    @media (max-width: 768px) {
+      header { padding: 14px 0; }
+      .hero { padding: 32px 0 28px; }
+      .hero h1 { font-size: 2rem; }
+      .hero-description { font-size: 1.05rem; }
+      .steps-card { padding: 30px 20px 24px; }
+    }
+
+    @media (max-width: 359px) {
+      .container { padding: 0 16px; }
+      .brand-tag { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mascot-img { animation: none; }
+    }
+
+    /* Dark mode follows the device setting and uses the app's dark colors. */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-cream: #121212;
+        --card-bg: #242424;
+        --card-alt: #2B2B2B;
+        --navy: #F5EFEA;
+        --accent-deep: #FFB395;
+        --accent-soft: rgba(255, 143, 102, 0.14);
+        --text-primary: #F5EFEA;
+        --text-secondary: #B9AEA7;
+        --border-color: #383330;
+        --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.25);
+        --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.4);
+      }
+
+      body { background-image: radial-gradient(circle at 10% 10%, rgba(255, 143, 102, 0.1) 0%, transparent 40%), radial-gradient(circle at 90% 20%, rgba(255, 143, 102, 0.07) 0%, transparent 45%), radial-gradient(circle at 50% 80%, rgba(255, 179, 149, 0.05) 0%, transparent 50%); }
+      header { background: rgba(18, 18, 18, 0.85); border-bottom-color: rgba(255, 255, 255, 0.06); }
+      .steps-card { border-color: rgba(255, 143, 102, 0.35); }
+      footer { background: #1A1A1A; }
+    }
+  </style>
+</head>
+<body>
+  <input class="lang-input" type="radio" name="lang" id="lang-en" checked>
+  <input class="lang-input" type="radio" name="lang" id="lang-ro">
+
+  <div class="page">
+    <header>
+      <div class="container nav-wrapper">
+        <a href="/glowy/" class="brand">
+          <img src="assets/app-icon.png" alt="" width="44" height="44">
+          <span class="brand-text">
+            <span class="brand-name">Glowy</span>
+            <span class="brand-tag">Daily Affirmations</span>
+          </span>
+        </a>
+        <div class="lang-switch">
+          <label for="lang-en" title="English"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect width="60" height="60" fill="#012169"/><path d="M0 0 60 60M60 0 0 60" stroke="#fff" stroke-width="12"/><path d="M0 0 60 60M60 0 0 60" stroke="#C8102E" stroke-width="5"/><path d="M30 0v60M0 30h60" stroke="#fff" stroke-width="20"/><path d="M30 0v60M0 30h60" stroke="#C8102E" stroke-width="12"/></svg><span aria-hidden="true">EN</span><span class="sr-only" lang="en">English</span></label>
+          <label for="lang-ro" title="Română"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect width="20" height="60" fill="#002B7F"/><rect x="20" width="20" height="60" fill="#FCD116"/><rect x="40" width="20" height="60" fill="#CE1126"/></svg><span aria-hidden="true">RO</span><span class="sr-only" lang="ro">Română</span></label>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="mascot-container">
+          <div class="mascot-glow"></div>
+          <img src="assets/mascot.png" alt="" class="mascot-img" width="96" height="138">
+        </div>
+        <div class="en" lang="en">
+          <span class="badge-pill"><span aria-hidden="true">💌</span> An invitation for you</span>
+          <h1>You are invited to a circle</h1>
+          <p class="hero-description">A circle is a few friends who see each other’s mood check-ins in Glowy. This link is an invitation to one.</p>
+        </div>
+        <div class="ro" lang="ro">
+          <span class="badge-pill"><span aria-hidden="true">💌</span> O invitație pentru tine</span>
+          <h1>Ai o invitație într-un cerc</h1>
+          <p class="hero-description">Un cerc înseamnă câțiva prieteni care își văd în Glowy stările din check-in. Linkul ăsta e o invitație într-un cerc.</p>
+        </div>
+        <div class="store-buttons">
+          <a href="https://apps.apple.com/app/glowy-mood-affirmations/id6770220318" class="btn-store" rel="noopener noreferrer">
+            <img src="assets/app-store-badge.svg" alt="Download on the App Store" width="162" height="54">
+          </a>
+          <a href="https://play.google.com/store/apps/details?id=io.socian.glowy" class="btn-store" rel="noopener noreferrer">
+            <img src="assets/google-play-badge.svg" alt="Get it on Google Play" width="182" height="54">
+          </a>
+        </div>
+      </section>
+
+      <section class="steps-card">
+        <div class="en" lang="en">
+          <h2>How to join</h2>
+          <ol class="steps">
+            <li>Install Glowy, if you do not have it yet.</li>
+            <li>Go back to the message and tap the link again. The app opens with the invitation filled in.</li>
+          </ol>
+          <p class="highlight"><strong>The link still opens this page?</strong> Copy it from the message, open Glowy, tap the circles button, choose “I have an invitation” and paste it.</p>
+          <p class="note">The invitation is for one person and lasts 24 hours. Send it to nobody else.</p>
+        </div>
+        <div class="ro" lang="ro">
+          <h2>Cum intri</h2>
+          <ol class="steps">
+            <li>Instalează Glowy, dacă nu îl ai încă.</li>
+            <li>Întoarce-te la mesaj și apasă din nou pe link. Aplicația se deschide cu invitația completată.</li>
+          </ol>
+          <p class="highlight"><strong>Linkul deschide tot pagina asta?</strong> Copiază-l din mesaj, deschide Glowy, apasă pe butonul de cercuri, alege „Am o invitație” și lipește-l.</p>
+          <p class="note">Invitația e pentru o singură persoană și ține 24 de ore. Nu o trimite mai departe.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-row">
+        <div>&copy; 2026 SOCIAN SOFT S.R.L.</div>
+        <ul class="footer-links en" lang="en">
+          <li><a href="/glowy/">About Glowy</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Use</a></li>
+        </ul>
+        <ul class="footer-links ro" lang="ro">
+          <li><a href="/glowy/">Despre Glowy</a></li>
+          <li><a href="privacy.html">Confidențialitate</a></li>
+          <li><a href="terms.html">Termeni</a></li>
+        </ul>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

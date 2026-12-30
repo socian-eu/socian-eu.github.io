@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["ZAUQ4AVJ6G.io.socian.glowy"],
+        "components": [
+          { "/": "/glowy/c", "?": "?*", "exclude": true, "comment": "No query." },
+          { "/": "/glowy/c", "#": "?*", "comment": "An invitation to a circle." }
+        ]
+      }
+    ]
+  }
+}

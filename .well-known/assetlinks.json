@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.socian.glowy",
+      "sha256_cert_fingerprints": [
+        "77:E9:89:02:95:F3:54:CB:ED:1A:C9:81:67:F6:6D:ED:B4:85:71:66:9F:5A:D4:03:1B:78:18:37:FC:09:CC:63",
+        "6B:0B:5B:4E:B5:89:B8:AC:25:22:96:AC:8F:A3:BB:CF:86:21:0A:03:9B:09:46:5A:67:B1:AF:B1:F5:69:3D:0F"
+      ]
+    }
+  }
+]
